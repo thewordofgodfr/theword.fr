@@ -787,6 +787,11 @@ export default function Reading() {
     }
   };
 
+  const formatVerseShare = (ref: string, text: string, book: string, chapter: number, verse: number) => {
+    const link = `https://theword.fr/?b=${encodeURIComponent(book)}&c=${chapter}&v=${verse}`;
+    return `${ref}\n\n${text}\n\n${link}\n\n${t('discoverAndroidApp')}\nhttps://play.google.com/store/apps/details?id=fr.theword.www.twa`;
+  };
+
   const shareSelection = async () => {
     if (!selectedBook || !chapter || selectedVerses.length === 0) return;
 
@@ -794,18 +799,12 @@ export default function Reading() {
       .filter(v => selectedVerses.includes(v.verse))
       .sort((a, b) => a.verse - b.verse);
 
+    if (!chosen.length) return;
     const ranges = compressRanges(chosen.map(v => v.verse));
     const ref = getBookName(selectedBook) + ' ' + chapter.chapter + ':' + ranges;
 
     const body = chosen.map(v => String(v.text)).join('\n');
-    const shareUrl = 'https://play.google.com/store/apps/details?id=fr.theword.www.twa';
-
-    const shareText = `${ref}
-
-${body}
-
-${t('discoverAndroidApp')}
-${shareUrl}`;
+    const shareText = formatVerseShare(ref, body, selectedBook.name, chapter.chapter, chosen[0].verse);
 
     try {
       const nav = navigator as any;
@@ -1094,14 +1093,7 @@ ${shareUrl}`;
     if (!otherLangTarget || !selectedBook || !text) return;
     const range = compressRanges(otherLangTarget.verses);
     const ref = getBookName(selectedBook) + ' ' + otherLangTarget.chapter + ':' + range;
-    const shareUrl = 'https://play.google.com/store/apps/details?id=fr.theword.www.twa';
-
-    const shareText = `${ref}
-
-${text}
-
-${t('discoverAndroidApp')}
-${shareUrl}`;
+    const shareText = formatVerseShare(ref, text, selectedBook.name, otherLangTarget.chapter, Math.min(...otherLangTarget.verses));
 
     try {
       const nav = navigator as any;
